@@ -26,8 +26,17 @@ npm run build
 |---|---|
 | `output/book-print.pdf` | 入稿用。仕上がり B5（182×257mm）＋塗り足し上下左右 3mm＋トンボ（角・センター）。用紙サイズは 214×289mm。TrimBox / BleedBox も設定済み |
 | `output/book-ebook.pdf` | 電子版。B5 ちょうど、トンボなし |
+| `output/book-print-gray.pdf` | 入稿用のグレースケール版（モノクロ印刷用）。判型・トンボは `book-print.pdf` と同じ |
+| `output/book-ebook-gray.pdf` | 電子版のグレースケール版 |
 
 初回のビルド時に、組版用の Chrome が自動でダウンロードされます。
+
+#### グレースケール版
+
+- PDF を作ったあとで、文字・線・塗りの色をスミ（K）1 色に、PNG・JPEG などの画像をグレーに変換しています。CSS や SVG の色はカラー版のままでかまいません
+- 色の濃さは明るさから決まります。たとえば本文の文字色 `#111` は K 93%、アクセントカラー `#d36b67` は K 45% ほどになります
+- 色の違いだけで区別している図や囲みは、グレーにすると見分けにくくなることがあります。`output/*-gray.pdf` で確認してください
+- グレースケール版がいらなければ、`vivliostyle.config.js` の `output` から `-gray.pdf` の行を消します
 
 ## Directory
 
