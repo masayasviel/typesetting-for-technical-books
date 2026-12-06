@@ -1,5 +1,9 @@
 // @ts-check
-import { defineConfig } from '@vivliostyle/cli';
+import {
+  defineConfig,
+  createBuiltinGrayConversion,
+  createBuiltinGrayConversionReplacement,
+} from '@vivliostyle/cli';
 import { chapterEntries, chapterToc, watchChapters } from './lib/chapters.js';
 
 const root = import.meta.dirname;
@@ -26,6 +30,13 @@ const common = {
   },
 };
 
+// グレースケール版：できあがった PDF の色をすべてスミ（K）1 色に、画像をグレーに変換する（モノクロ印刷用）。
+// CSS や SVG の色はそのままでよい（変換は PDF にしてから行う）
+const grayscale = {
+  cmyk: { fallback: createBuiltinGrayConversion() },        // 文字・線・塗りの色 → K のみ
+  replaceImage: [createBuiltinGrayConversionReplacement()], // PNG・JPEG などの画像 → グレー
+};
+
 // プレビュー中に本文のファイルを保存したら、その章を組み直す
 if (process.argv.slice(2).includes('preview')) {
   watchChapters('manuscript', { root, configFile });
@@ -37,12 +48,18 @@ export default defineConfig([
     ...common,
     // トンボと塗り足し 3mm は theme/print.css で指定
     theme: ['theme/book.css', 'theme/print.css'],
-    output: 'output/book-print.pdf',
+    output: [
+      'output/book-print.pdf',
+      { path: 'output/book-print-gray.pdf', pdfPostprocess: grayscale },  // グレースケール版
+    ],
   },
   // 2. 電子版：トンボなし（BOOTH などで配布する用）
   {
     ...common,
     theme: 'theme/book.css',
-    output: 'output/book-ebook.pdf',
+    output: [
+      'output/book-ebook.pdf',
+      { path: 'output/book-ebook-gray.pdf', pdfPostprocess: grayscale },  // グレースケール版
+    ],
   },
 ]);
